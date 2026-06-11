@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Canvas Studio | Pure Monochrome Glassmorphism</title>
+    <style>
+        /* --- GLOBAL SETUP & BACKGROUND --- */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #fff;
+            overflow-x: hidden;
+            background-image: url("https://images.unsplash.com/photo-1576896053107-3b51b399ca25?q=80&w=2069&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            box-sizing: border-box;
+        }
+
+        *, *:before, *:after {
+            box-sizing: inherit;
+        }
+
+        /* --- STUDIO CONTAINER --- */
+        .studio-container {
+            width: 95%;
+            max-width: 1000px;
+            margin: 20px auto;
+            padding: 2.5rem 2rem;
+            border-radius: 24px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .header-section {
+            text-align: center;
+        }
+
+        h1 {
+            margin: 0 0 0.25rem 0;
+            font-size: 2.1rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .tagline {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.75);
+        }
+
+        /* --- WORKSPACE LAYOUT --- */
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (min-width: 768px) {
+            .workspace-grid {
+                grid-template-columns: 1fr 1.1fr;
+            }
+        }
+
+        /* --- IMAGE VIEWPORT PANEL --- */
+        .viewport-panel {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 350px;
+            max-height: 550px;
+            overflow: hidden;
+            position: relative;
+            padding: 15px;
+        }
+
+        .viewport-panel canvas {
+            max-width: 100%;
+            max-height: 520px;
+            object-fit: contain;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        .placeholder-text {
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.95rem;
+            text-align: center;
+        }
+
+        /* --- CONTROL RACK PANEL --- */
+        .control-rack {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .studio-controls-body {
+            opacity: 0.3;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .studio-controls-body.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modifier-rack {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 1.25rem 1.1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.1rem;
+            max-height: 380px;
+            overflow-y: auto;
+            scrollbar-color: rgba(255, 255, 255, 0.25) rgba(255, 255, 255, 0.03); /* Firefox Support */
+            scrollbar-width: thin;
+        }
+
+        /* --- PURE GLASSMORPHISM SCROLLBAR ENGINE --- */
+        .modifier-rack::-webkit-scrollbar {
+            width: 8px;
+        }
+        .modifier-rack::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            border-left: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .modifier-rack::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+        .modifier-rack::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.5);
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+        }
+
+        /* --- FILE INTERFACE INTERMEDIARY CAPSULE --- */
+        .file-upload-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .file-upload-btn {
+            display: block;
+            width: 100%;
+            padding: 14px 20px;
+            border-radius: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-align: center;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            user-select: none;
+        }
+
+        .file-upload-wrapper:hover .file-upload-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.8) !important;
+            color: #ffffff !important;
+            transform: scale(1.02);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.4);
+            text-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
+        }
+
+        #imageLoader {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+            z-index: 2;
+        }
+
+        /* --- CONTROL GROUP LAYOUT --- */
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .control-label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            color: rgba(255, 255, 255, 0.7);
+            text-transform: uppercase;
+        }
+
+        /* --- GLASS DIGITAL ENTRY BOX (NO ARROWS) --- */
+        .glass-input {
+            width: 55px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-align: center;
+            padding: 2px 4px;
+            outline: none;
+            transition: all 0.2s ease;
+            -moz-appearance: textfield;
+        }
+
+        .glass-input::-webkit-outer-spin-button,
+        .glass-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .glass-input:focus {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.6);
+            box-shadow: 0 0 8px rgba(255, 255, 255, 0.3);
+        }
+
+        /* --- SLIDERS --- */
+        .slider-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .glass-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            flex: 1;
+            height: 5px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.15);
+            outline: none;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .glass-slider:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .glass-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ffffff;
+            box-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+            transition: transform 0.2s ease;
+        }
+
+        .glass-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.3);
+        }
+
+        .glass-slider::-moz-range-thumb {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: none;
+            box-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .glass-slider::-moz-range-thumb:hover {
+            transform: scale(1.3);
+        }
+
+        /* --- FILE SIZE SWITCH BAR --- */
+        .size-engine-panel {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .switch-control-label {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .switch-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .switch-subtext {
+            font-size: 0.72rem;
+            color: rgba(255, 255, 255, 0.45);
+        }
+
+        .switch-interactive-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .glass-switch-container {
+            position: relative;
+            display: inline-block;
+            width: 46px;
+            height: 24px;
+        }
+
+        .glass-switch-container input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .glass-switch-track {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 34px;
+            transition: all 0.3s ease;
+        }
+
+        .glass-switch-track:before {
+            position: absolute;
+            content: "";
+            height: 14px;
+            width: 14px;
+            left: 4px;
+            bottom: 4px;
+            background-color: transparent;
+            border: 1.5px solid rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        input:checked + .glass-switch-track {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.6);
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+        }
+
+        input:checked + .glass-switch-track:before {
+            transform: translateX(22px);
+            background-color: #ffffff;
+            border-color: #ffffff;
+            box-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+        }
+
+        .limit-input-box {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.8);
+            opacity: 0.4;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .limit-input-box.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .limit-input-box .glass-input {
+            width: 70px;
+        }
+
+        /* --- ACTION STACK --- */
+        .action-stack {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .glass-btn {
+            flex: 1;
+            padding: 13px 24px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 30px; 
+            background: rgba(255, 255, 255, 0.06);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            backdrop-filter: blur(5px);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-btn:hover {
+            background: rgba(255, 255, 255, 0.18);
+            border-color: rgba(255, 255, 255, 0.7);
+            transform: translateY(-2px);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+        }
+
+        .glass-btn.reset-btn {
+            border-color: rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.01);
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .glass-btn.reset-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            box-shadow: none;
+            transform: none;
+        }
+
+        /* --- BRANDING & INFRASTRUCTURE DOUBLE CAPSULE STACK --- */
+        .badge-stack-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .system-bubble-link {
+            display: inline-block;
+            text-decoration: none;
+        }
+
+        .glass-system-bubble {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 0.78rem;
+            font-weight: 400;
+            color: rgba(255, 255, 255, 0.55);
+            letter-spacing: 0.3px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            user-select: none;
+            text-align: center;
+        }
+
+        .system-bubble-link:hover .glass-system-bubble {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.4);
+            color: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.25);
+            text-shadow: 0 0 4px rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="studio-container">
+        <div class="header-section">
+            <h1>Nexus Canvas Studio</h1>
+            <span class="tagline">Import, Paint, Relax!</span>
+        </div>
+
+        <div class="workspace-grid">
+            <div class="viewport-panel" id="viewportPanel">
+                <div class="placeholder-text" id="placeholderText">Upload an image to open workspace</div>
+                <canvas id="studioCanvas" style="display: none;"></canvas>
+            </div>
+
+            <div class="control-rack">
+                <div class="file-upload-wrapper">
+                    <div class="file-upload-btn" id="uploadLabel">Import Target Photo</div>
+                    <input type="file" id="imageLoader" accept="image/*">
+                </div>
+
+                <div class="studio-controls-body" id="studioControls">
+                    <div class="modifier-rack">
+                        
+                        <div class="control-group">
+                            <div class="control-label-row">
+                                <span>Brightness</span>
+                                <input type="number" id="brightNum" class="glass-input" min="-100" max="100" value="0">
+                            </div>
+                            <div class="slider-row">
+                                <input type="range" id="brightSlider" class="glass-slider" min="-100" max="100" value="0">
+                            </div>
+                        </div>
+
+                        <div class="control-group">
+                            <div class="control-label-row">
+                                <span>Saturation</span>
+                                <input type="number" id="satNum" class="glass-input" min="-100" max="100" value="0">
+                            </div>
+                            <div class="slider-row">
+                                <input type="range" id="satSlider" class="glass-slider" min="-100" max="100" value="0">
+                            </div>
+                        </div>
+
+                        <div class="control-group">
+                            <div class="control-label-row">
+                                <span>Contrast</span>
+                                <input type="number" id="contrastNum" class="glass-input" min="-100" max="100" value="0">
+                            </div>
+                            <div class="slider-row">
+                                <input type="range" id="contrastSlider" class="glass-slider" min="-100" max="100" value="0">
+                            </div>
+                        </div>
+
+                        <div class="control-group">
+                            <div class="control-label-row">
+                                <span>White</span>
+                                <input type="number" id="whitesNum" class="glass-input" min="-100" max="100" value="0">
+                            </div>
+                            <div class="slider-row">
+                                <input type="range" id="whitesSlider" class="glass-slider" min="-100" max="100" value="0">
+                            </div>
+                        </div>
+
+                        <div class="control-group">
+                            <div class="control-label-row">
+                                <span>Black</span>
+                                <input type="number" id="blacksNum" class="glass-input" min="-100" max="100" value="0">
+                            </div>
+                            <div class="slider-row">
+                                <input type="range" id="blacksSlider" class="glass-slider" min="-100" max="100" value="0">
+                            </div>
+                        </div>
+
+                        <div class="control-group">
+                            <div class="control-label-row">
+                                <span>Vibrance</span>
+                                <input type="number" id="vibranceNum" class="glass-input" min="-100" max="100" value="0">
+                            </div>
+                            <div class="slider-row">
+                                <input type="range" id="vibranceSlider" class="glass-slider" min="-100" max="100" value="0">
+                            </div>
+                        </div>
+
+                        <div class="control-group">
+                            <div class="control-label-row">
+                                <span>Temperature</span>
+                                <input type="number" id="tempNum" class="glass-input" min="-100" max="100" value="0">
+                            </div>
+                            <div class="slider-row">
+                                <input type="range" id="tempSlider" class="glass-slider" min="-100" max="100" value="0">
+                            </div>
+                        </div>
+
+                        <div class="control-group">
+                            <div class="control-label-row">
+                                <span>Shadows</span>
+                                <input type="number" id="shadowsNum" class="glass-input" min="-100" max="100" value="0">
+                            </div>
+                            <div class="slider-row">
+                                <input type="range" id="shadowsSlider" class="glass-slider" min="-100" max="100" value="0">
+                            </div>
+                        </div>
+
+                        <div class="control-group">
+                            <div class="control-label-row">
+                                <span>Vignette</span>
+                                <input type="number" id="vignetteNum" class="glass-input" min="0" max="100" value="0">
+                            </div>
+                            <div class="slider-row">
+                                <input type="range" id="vignetteSlider" class="glass-slider" min="0" max="100" value="0">
+                            </div>
+                        </div>
+
+                        <div class="control-group">
+                            <div class="control-label-row">
+                                <span>Sharpen</span>
+                                <input type="number" id="sharpenNum" class="glass-input" min="0" max="100" value="0">
+                            </div>
+                            <div class="slider-row">
+                                <input type="range" id="sharpenSlider" class="glass-slider" min="0" max="100" value="0">
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="size-engine-panel">
+                        <div class="switch-control-label">
+                            <span class="switch-title">Target File Size</span>
+                            <span class="switch-subtext">Supported upto 3000 KB</span>
+                        </div>
+                        <div class="switch-interactive-row">
+                            <label class="glass-switch-container">
+                                <input type="checkbox" id="sizeLimitToggle">
+                                <span class="glass-switch-track"></span>
+                            </label>
+                            <div class="limit-input-box" id="limitInputBox">
+                                <input type="number" id="targetSizeValue" class="glass-input" value="150" min="5" max="3000">
+                                <span>KB</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="action-stack">
+                        <button type="button" class="glass-btn reset-btn" id="resetBtn">Reset Parameters</button>
+                        <button type="button" class="glass-btn" id="downloadBtn">Export Image</button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="badge-stack-wrapper">
+            <a href="#" class="system-bubble-link" onclick="return false;">
+                <div class="glass-system-bubble">Designed and Developed by Debadatta Thakur</div>
+            </a>
+            <a href="#" class="system-bubble-link" onclick="return false;">
+                <div class="glass-system-bubble">Best viewed on any Desktop Browser</div>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        const imageLoader = document.getElementById('imageLoader');
+        const uploadLabel = document.getElementById('uploadLabel');
+        const studioControls = document.getElementById('studioControls');
+        const placeholderText = document.getElementById('placeholderText');
+        const canvas = document.getElementById('studioCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const sizeLimitToggle = document.getElementById('sizeLimitToggle');
+        const limitInputBox = document.getElementById('limitInputBox');
+        const targetSizeValue = document.getElementById('targetSizeValue');
+        
+        const resetBtn = document.getElementById('resetBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+
+        let originalImg = new Image();
+        let exportFileName = "nexus_studio.png";
+
+        const controls = {
+            bright: { slider: document.getElementById('brightSlider'), num: document.getElementById('brightNum') },
+            sat: { slider: document.getElementById('satSlider'), num: document.getElementById('satNum') },
+            contrast: { slider: document.getElementById('contrastSlider'), num: document.getElementById('contrastNum') },
+            whites: { slider: document.getElementById('whitesSlider'), num: document.getElementById('whitesNum') },
+            blacks: { slider: document.getElementById('blacksSlider'), num: document.getElementById('blacksNum') },
+            vibrance: { slider: document.getElementById('vibranceSlider'), num: document.getElementById('vibranceNum') },
+            temp: { slider: document.getElementById('tempSlider'), num: document.getElementById('tempNum') },
+            shadows: { slider: document.getElementById('shadowsSlider'), num: document.getElementById('shadowsNum') },
+            vignette: { slider: document.getElementById('vignetteSlider'), num: document.getElementById('vignetteNum') },
+            sharpen: { slider: document.getElementById('sharpenSlider'), num: document.getElementById('sharpenNum') }
+        };
+
+        // Strict validation fallback during stream reads to block non-image extensions
+        imageLoader.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            if (!file.type.startsWith('image/')) {
+                alert("Invalid format detected. Please import image file segments only.");
+                imageLoader.value = "";
+                return;
+            }
+
+            exportFileName = `Processed_${file.name.split('.')[0]}`;
+            const reader = new FileReader();
+            
+            reader.onload = function(event) {
+                originalImg.onload = function() {
+                    canvas.width = originalImg.width;
+                    canvas.height = originalImg.height;
+                    
+                    placeholderText.style.display = "none";
+                    canvas.style.display = "block";
+                    studioControls.classList.add('active');
+                    uploadLabel.innerText = "Choose Another Photo";
+                    
+                    clearStudioParameters();
+                };
+                originalImg.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        Object.keys(controls).forEach(key => {
+            const ctrl = controls[key];
+            
+            ctrl.slider.addEventListener('input', () => {
+                ctrl.num.value = ctrl.slider.value;
+                processImageStudioData(canvas, originalImg);
+            });
+
+            ctrl.num.addEventListener('input', () => {
+                let val = parseInt(ctrl.num.value) || 0;
+                const min = parseInt(ctrl.slider.min);
+                const max = parseInt(ctrl.slider.max);
+                if (val < min) val = min;
+                if (val > max) val = max;
+                
+                ctrl.slider.value = val;
+                processImageStudioData(canvas, originalImg);
+            });
+        });
+
+        sizeLimitToggle.addEventListener('change', () => {
+            if (sizeLimitToggle.checked) {
+                limitInputBox.classList.add('active');
+            } else {
+                limitInputBox.classList.remove('active');
+            }
+        });
+
+        targetSizeValue.addEventListener('change', () => {
+            let v = parseInt(targetSizeValue.value) || 150;
+            if (v < 5) v = 5;
+            if (v > 3000) v = 3000;
+            targetSizeValue.value = v;
+        });
+
+        function clearStudioParameters() {
+            Object.keys(controls).forEach(key => {
+                controls[key].slider.value = 0;
+                controls[key].num.value = 0;
+            });
+            processImageStudioData(canvas, originalImg);
+        }
+
+        resetBtn.addEventListener('click', clearStudioParameters);
+
+        // --- DSP COLOR BALANCING MATRIX ENGINE ---
+        function processImageStudioData(targetCanvas, sourceImg) {
+            if (!sourceImg.src) return;
+
+            const targetCtx = targetCanvas.getContext('2d');
+            targetCtx.drawImage(sourceImg, 0, 0, targetCanvas.width, targetCanvas.height);
+            
+            const imgData = targetCtx.getImageData(0, 0, targetCanvas.width, targetCanvas.height);
+            const data = imgData.data;
+            const len = data.length;
+
+            const bAmt = parseFloat(controls.bright.slider.value) * 1.25;
+            const sAmt = parseFloat(controls.sat.slider.value) / 100;
+            const cAmt = (parseFloat(controls.contrast.slider.value) + 100) / 100;
+            const wAmt = parseFloat(controls.whites.slider.value) * 1.5;
+            const blkAmt = parseFloat(controls.blacks.slider.value) * 1.5;
+            const vAmt = parseFloat(controls.vibrance.slider.value) / 100;
+            const tAmt = parseFloat(controls.temp.slider.value);
+            const shdAmt = parseFloat(controls.shadows.slider.value) * 1.2;
+            const vigAmt = parseFloat(controls.vignette.slider.value) / 100;
+            const sharpAmt = parseFloat(controls.sharpen.slider.value) / 100;
+
+            const contrastFactor = cAmt * cAmt;
+
+            for (let i = 0; i < len; i += 4) {
+                let r = data[i];
+                let g = data[i + 1];
+                let b = data[i + 2];
+
+                if (bAmt !== 0) {
+                    r += bAmt; g += bAmt; b += bAmt;
+                }
+
+                if (cAmt !== 1) {
+                    r = ((r / 255 - 0.5) * contrastFactor + 0.5) * 255;
+                    g = ((g / 255 - 0.5) * contrastFactor + 0.5) * 255;
+                    b = ((b / 255 - 0.5) * contrastFactor + 0.5) * 255;
+                }
+
+                let lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+
+                if (wAmt !== 0 && lum > 128) {
+                    let wWeight = (lum - 128) / 128;
+                    r += wAmt * wWeight; g += wAmt * wWeight; b += wAmt * wWeight;
+                }
+                if (blkAmt !== 0 && lum < 128) {
+                    let bWeight = (128 - lum) / 128;
+                    r += blkAmt * bWeight; g += blkAmt * bWeight; b += blkAmt * bWeight;
+                }
+
+                if (shdAmt !== 0 && lum < 100) {
+                    let sWeight = (100 - lum) / 100;
+                    r += shdAmt * sWeight; g += shdAmt * sWeight; b += shdAmt * sWeight;
+                }
+
+                if (tAmt !== 0) {
+                    r += tAmt * 0.6;
+                    b -= tAmt * 0.6;
+                }
+
+                lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+
+                if (sAmt !== 0) {
+                    r = lum + (r - lum) * (1 + sAmt);
+                    g = lum + (g - lum) * (1 + sAmt);
+                    b = lum + (b - lum) * (1 + sAmt);
+                }
+
+                if (vAmt !== 0) {
+                    let maxChan = Math.max(r, Math.max(g, b));
+                    let minChan = Math.min(r, Math.min(g, b));
+                    let satAmt = (maxChan - minChan) / 255;
+                    let vWeight = (1 - satAmt) * vAmt * 1.5;
+                    r = lum + (r - lum) * (1 + vWeight);
+                    g = lum + (g - lum) * (1 + vWeight);
+                    b = lum + (b - lum) * (1 + vWeight);
+                }
+
+                data[i] = r; data[i + 1] = g; data[i + 2] = b;
+            }
+
+            if (vigAmt > 0) {
+                const w = targetCanvas.width, h = targetCanvas.height;
+                const radiusX = w / 2, radiusY = h / 2;
+                for (let y = 0; y < h; y++) {
+                    for (let x = 0; x < w; x++) {
+                        let idx = (y * w + x) * 4;
+                        let dx = x - radiusX, dy = y - radiusY;
+                        let dist = Math.sqrt((dx*dx)/(radiusX*radiusX) + (dy*dy)/(radiusY*radiusY));
+                        if (dist > 0.5) {
+                            let factor = 1 - ((dist - 0.5) * vigAmt * 1.5);
+                            factor = Math.max(0, Math.min(1, factor));
+                            data[idx] *= factor;
+                            data[idx+1] *= factor;
+                            data[idx+2] *= factor;
+                        }
+                    }
+                }
+            }
+
+            targetCtx.putImageData(imgData, 0, 0);
+
+            if (sharpAmt > 0) {
+                applyConvolutionSharpen(targetCanvas, sharpAmt);
+            }
+        }
+
+        function applyConvolutionSharpen(targetCanvas, weight) {
+            const w = targetCanvas.width;
+            const h = targetCanvas.height;
+            const targetCtx = targetCanvas.getContext('2d');
+            const src = targetCtx.getImageData(0, 0, w, h);
+            const srcData = src.data;
+            const dest = targetCtx.createImageData(w, h);
+            const destData = dest.data;
+
+            const kCenter = 1 + 4 * weight;
+            const kEdge = -weight;
+            const kat = [
+                0, kEdge, 0,
+                kEdge, kCenter, kEdge,
+                0, kEdge, 0
+            ];
+
+            for (let y = 1; y < h - 1; y++) {
+                for (let x = 1; x < w - 1; x++) {
+                    let r = 0, g = 0, b = 0;
+                    for (let ky = -1; ky <= 1; ky++) {
+                        for (let kx = -1; kx <= 1; kx++) {
+                            let srcIdx = ((y + ky) * w + (x + kx)) * 4;
+                            let kVal = kat[(ky + 1) * 3 + (kx + 1)];
+                            r += srcData[srcIdx] * kVal;
+                            g += srcData[srcIdx + 1] * kVal;
+                            b += srcData[srcIdx + 2] * kVal;
+                        }
+                    }
+                    let idx = (y * w + x) * 4;
+                    destData[idx] = Math.max(0, Math.min(255, r));
+                    destData[idx + 1] = Math.max(0, Math.min(255, g));
+                    destData[idx + 2] = Math.max(0, Math.min(255, b));
+                    destData[idx + 3] = srcData[idx + 3];
+                }
+            }
+            targetCtx.putImageData(dest, 0, 0);
+        }
+
+        // --- SIZE ENFORCEMENT ENGINE & COMPRESSION SWEET ---
+        downloadBtn.addEventListener('click', async () => {
+            if (!originalImg.src) return;
+
+            if (!sizeLimitToggle.checked) {
+                executeBlobTrigger(canvas.toDataURL('image/png'), `${exportFileName}.png`);
+                return;
+            }
+
+            const targetBytes = parseInt(targetSizeValue.value) * 1024;
+            downloadBtn.innerText = "Configuring Target Sizing Matrix...";
+            downloadBtn.disabled = true;
+
+            setTimeout(() => {
+                let currentScale = 1.0;
+                let optimalBlob = null;
+                const exportCanvas = document.createElement('canvas');
+                
+                while (currentScale > 0.05) {
+                    exportCanvas.width = Math.round(originalImg.width * currentScale);
+                    exportCanvas.height = Math.round(originalImg.height * currentScale);
+                    
+                    processImageStudioData(exportCanvas, originalImg);
+
+                    let low = 0.01, high = 1.0;
+                    let localOptimal = null;
+                    
+                    for (let i = 0; i < 7; i++) {
+                        let mid = (low + high) / 2;
+                        let dataUrl = exportCanvas.toDataURL('image/jpeg', mid);
+                        let blob = dataURItoBlob(dataUrl);
+                        localOptimal = blob;
+                        
+                        if (blob.size > targetBytes) {
+                            high = mid;
+                        } else {
+                            low = mid;
+                        }
+                    }
+
+                    if (localOptimal.size <= targetBytes) {
+                        optimalBlob = localOptimal;
+                        break; 
+                    }
+
+                    currentScale -= 0.15;
+                    optimalBlob = localOptimal; 
+                }
+
+                if (optimalBlob && optimalBlob.size < targetBytes) {
+                    const dynamicPaddingNeeded = targetBytes - optimalBlob.size;
+                    const paddingBuffer = new Uint8Array(dynamicPaddingNeeded);
+                    optimalBlob = new Blob([optimalBlob, paddingBuffer], { type: 'image/jpeg' });
+                }
+
+                if (optimalBlob) {
+                    const finalUrl = URL.createObjectURL(optimalBlob);
+                    executeBlobTrigger(finalUrl, `${exportFileName}.jpg`);
+                    URL.revokeObjectURL(finalUrl);
+                }
+
+                downloadBtn.innerText = "Export Studio File";
+                downloadBtn.disabled = false;
+            }, 50);
+        });
+
+        function dataURItoBlob(dataURI) {
+            const byteString = atob(dataURI.split(',')[1]);
+            const mimeString = dataURI.split(',')[0].split(':')[1].split(';')[0];
+            const ab = new ArrayBuffer(byteString.length);
+            const ia = new Uint8Array(ab);
+            for (let i = 0; i < byteString.length; i++) {
+                ia[i] = byteString.charCodeAt(i);
+            }
+            return new Blob([ab], { type: mimeString });
+        }
+
+        function executeBlobTrigger(url, filename) {
+            const anchor = document.createElement('a');
+            anchor.download = filename;
+            anchor.href = url;
+            document.body.appendChild(anchor);
+            anchor.click();
+            document.body.removeChild(anchor);
+        }
+    </script>
+</body>
+</html>
